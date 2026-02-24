@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "ShortsBlock",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Block YouTube Shorts and track time saved. Take back your focus.",
+    "description": "Description of the extension"
+  }
+}

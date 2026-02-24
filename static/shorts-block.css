@@ -1,0 +1,79 @@
+/* ShortsBlock — Hide all YouTube Shorts content when active */
+
+/* Shorts shelf on home page */
+html.shortsblock-active ytd-rich-shelf-renderer[is-shorts],
+html.shortsblock-active ytd-reel-shelf-renderer,
+html.shortsblock-active ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.shortsblock-active ytd-rich-section-renderer:has(ytd-reel-shelf-renderer) {
+  display: none !important;
+}
+
+/* Shorts tab in sidebar / guide */
+html.shortsblock-active ytd-guide-entry-renderer a[title="Shorts"],
+html.shortsblock-active ytd-mini-guide-entry-renderer a[title="Shorts"],
+html.shortsblock-active ytd-guide-entry-renderer a[href="/shorts"],
+html.shortsblock-active ytd-mini-guide-entry-renderer a[href="/shorts"] {
+  display: none !important;
+}
+
+/* Shorts in search results */
+html.shortsblock-active ytd-reel-shelf-renderer.ytd-item-section-renderer,
+html.shortsblock-active ytd-video-renderer a[href*="/shorts/"],
+html.shortsblock-active ytd-video-renderer:has(a[href*="/shorts/"]),
+html.shortsblock-active ytd-shelf-renderer:has(a[href*="/shorts/"]),
+html.shortsblock-active ytd-shelf-renderer:has([overlay-style="SHORTS"]) {
+  display: none !important;
+}
+
+/* Shorts in home feed (individual items) */
+html.shortsblock-active ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+html.shortsblock-active ytd-rich-item-renderer[data-type="short"] {
+  display: none !important;
+}
+
+/* Shorts in subscriptions feed */
+html.shortsblock-active ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+html.shortsblock-active ytd-video-renderer:has(a[href*="/shorts/"]) {
+  display: none !important;
+}
+
+/* Shorts in watch-next sidebar (related videos) */
+html.shortsblock-active ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+html.shortsblock-active ytd-reel-shelf-renderer.ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+/* Shorts tab on channel pages */
+html.shortsblock-active yt-tab-shape[tab-title="Shorts"],
+html.shortsblock-active tp-yt-paper-tab:has(yt-tab-shape[tab-title="Shorts"]),
+html.shortsblock-active div.tab-content a[href*="/shorts"] {
+  display: none !important;
+}
+
+/* Shorts in notification menu */
+html.shortsblock-active ytd-notification-renderer:has(a[href*="/shorts/"]) {
+  display: none !important;
+}
+
+/* Shorts chips/pills on home page */
+html.shortsblock-active yt-chip-cloud-chip-renderer:has([title="Shorts"]),
+html.shortsblock-active ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([title="Shorts"]) {
+  display: none !important;
+}
+
+/* Shorts detected by overlay-style badge (catches Shorts in search, feeds, etc.) */
+html.shortsblock-active ytd-video-renderer:has([overlay-style="SHORTS"]),
+html.shortsblock-active ytd-grid-video-renderer:has([overlay-style="SHORTS"]),
+html.shortsblock-active ytd-rich-item-renderer:has([overlay-style="SHORTS"]) {
+  display: none !important;
+}
+
+/* Shorts overlay badges */
+html.shortsblock-active ytd-thumbnail-overlay-time-status-renderer[overlay-style="SHORTS"] {
+  display: none !important;
+}
+
+/* Hide the entire Shorts page content if user lands on it */
+html.shortsblock-active ytd-shorts {
+  display: none !important;
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=320">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <img src="../icons/icon-32.png" alt="" class="header-icon">
+        <h1 class="header-title">ShortsBlock</h1>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="toggle-active" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </header>
+
+    <!-- Status -->
+    <div class="status" id="status">Blocking Shorts</div>
+
+    <!-- Hero Stats -->
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-value" id="total-blocked">0</span>
+        <span class="hero-label">Shorts Blocked</span>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <span class="hero-value" id="total-time">0m</span>
+        <span class="hero-label">Time Saved</span>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab active" data-period="today">Today</button>
+      <button class="tab" data-period="week">This Week</button>
+      <button class="tab" data-period="allTime">All Time</button>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <span class="stat-icon">&#128683;</span>
+        <div class="stat-info">
+          <span class="stat-value" id="period-blocked">0</span>
+          <span class="stat-label">Shorts Blocked</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">&#9201;</span>
+        <div class="stat-info">
+          <span class="stat-value" id="period-time">0m</span>
+          <span class="stat-label">Time Saved</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <span>~30s saved per Short blocked</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

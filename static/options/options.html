@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShortsBlock Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <img src="../icons/icon-48.png" alt="" class="header-icon">
+      <h1 class="header-title">ShortsBlock Settings</h1>
+    </header>
+
+    <!-- Content Filter Section -->
+    <section class="section">
+      <div class="section-header">
+        <div class="section-info">
+          <h2 class="section-title">Content Filter</h2>
+          <p class="section-desc">Hide videos by keyword in title or channel name</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-filter">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Keyword Input -->
+      <div class="keyword-input-row">
+        <input type="text" id="keyword-input" class="keyword-input" placeholder="Enter a keyword..." autocomplete="off">
+        <button id="add-keyword" class="add-btn">Add</button>
+      </div>
+
+      <!-- Keyword Tags -->
+      <div class="keyword-tags" id="keyword-tags"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state">
+        No keywords added yet. Add keywords above to filter videos.
+      </div>
+
+      <!-- Status -->
+      <div class="save-status" id="save-status"></div>
+    </section>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

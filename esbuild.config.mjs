@@ -5,7 +5,7 @@ const watch = process.argv.includes("--watch");
 
 /** @type {import("esbuild").BuildOptions} */
 const options = {
-  entryPoints: ["src/background.ts", "src/content.ts", "src/popup/popup.ts"],
+  entryPoints: ["src/background.ts", "src/content.ts", "src/popup/popup.ts", "src/options/options.ts"],
   bundle: true,
   format: "iife",
   outbase: "src",

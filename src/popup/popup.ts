@@ -1,6 +1,11 @@
 /* ShortsBlock — Popup Script */
 
-import type { GetStatsResponse, ToggleActiveResponse } from "../types";
+import type {
+  GetStatsResponse,
+  ToggleActiveResponse,
+  ToggleFocusModeResponse,
+  GetFilterResponse,
+} from "../types";
 
 type StatPeriod = "today" | "week" | "allTime";
 
@@ -16,6 +21,9 @@ const totalBlockedEl = $<HTMLElement>("#total-blocked");
 const totalTimeEl = $<HTMLElement>("#total-time");
 const periodBlockedEl = $<HTMLElement>("#period-blocked");
 const periodTimeEl = $<HTMLElement>("#period-time");
+const focusToggleEl = $<HTMLInputElement>("#toggle-focus");
+const keywordCountEl = $<HTMLElement>("#keyword-count");
+const manageBtn = $<HTMLElement>("#manage-filter");
 
 let stats: GetStatsResponse | null = null;
 let currentPeriod: StatPeriod = "today";
@@ -51,6 +59,9 @@ function render(): void {
   statusEl.textContent = stats.isActive ? "Blocking Shorts" : "Paused";
   statusEl.classList.toggle("paused", !stats.isActive);
 
+  // Focus mode toggle
+  focusToggleEl.checked = stats.isFocusModeActive;
+
   // Hero stats
   totalBlockedEl.textContent = formatNumber(stats.totalBlocked);
   totalTimeEl.textContent = formatTime(stats.totalTimeSavedMs);
@@ -66,23 +77,56 @@ function render(): void {
 // ——— Data ———
 
 function fetchStats(): void {
-  chrome.runtime.sendMessage({ type: "GET_STATS" }).then((response: GetStatsResponse) => {
-    if (response) {
-      stats = response;
-      render();
-    }
-  }).catch(() => {});
+  chrome.runtime
+    .sendMessage({ type: "GET_STATS" })
+    .then((response: GetStatsResponse) => {
+      if (response) {
+        stats = response;
+        render();
+      }
+    })
+    .catch(() => {});
+}
+
+function fetchFilterCount(): void {
+  chrome.runtime
+    .sendMessage({ type: "GET_FILTER" })
+    .then((response: GetFilterResponse) => {
+      if (response?.filter) {
+        keywordCountEl.textContent = String(response.filter.keywords.length);
+      }
+    })
+    .catch(() => {});
 }
 
 // ——— Events ———
 
 toggleEl.addEventListener("change", () => {
-  chrome.runtime.sendMessage({ type: "TOGGLE_ACTIVE" }).then((response: ToggleActiveResponse) => {
-    if (response && stats) {
-      stats.isActive = response.isActive;
-      render();
-    }
-  }).catch(() => {});
+  chrome.runtime
+    .sendMessage({ type: "TOGGLE_ACTIVE" })
+    .then((response: ToggleActiveResponse) => {
+      if (response && stats) {
+        stats.isActive = response.isActive;
+        render();
+      }
+    })
+    .catch(() => {});
+});
+
+focusToggleEl.addEventListener("change", () => {
+  chrome.runtime
+    .sendMessage({ type: "TOGGLE_FOCUS_MODE" })
+    .then((response: ToggleFocusModeResponse) => {
+      if (response && stats) {
+        stats.isFocusModeActive = response.isFocusModeActive;
+        render();
+      }
+    })
+    .catch(() => {});
+});
+
+manageBtn.addEventListener("click", () => {
+  chrome.runtime.openOptionsPage();
 });
 
 document.querySelectorAll<HTMLElement>(".tab").forEach((tab) => {
@@ -96,3 +140,4 @@ document.querySelectorAll<HTMLElement>(".tab").forEach((tab) => {
 
 // ——— Init ———
 fetchStats();
+fetchFilterCount();

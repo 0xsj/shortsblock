@@ -1,6 +1,12 @@
 /* ShortsBlock — Content Script */
 
-import type { GetStateResponse, StateChangedMessage } from "./types";
+import type {
+  GetStateResponse,
+  GetFilterResponse,
+  StateChangedMessage,
+  FilterChangedMessage,
+  ContentFilterState,
+} from "./types";
 
 const SHORTS_PATH_RE = /^\/shorts\/([a-zA-Z0-9_-]+)/;
 const RENDERER_SELECTOR =
@@ -8,11 +14,18 @@ const RENDERER_SELECTOR =
   "ytd-compact-video-renderer, ytd-reel-shelf-renderer, ytd-rich-shelf-renderer, " +
   "ytd-notification-renderer, ytd-shelf-renderer";
 
+const FILTERED_ATTR = "data-sb-filtered";
+
 let isActive = true;
+let isFocusModeActive = false;
+let filterActive = false;
+let filterKeywords: string[] = [];
 let pendingCount = 0;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let filterDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-// Apply active class immediately (before DOM renders)
+// ——— Shorts blocking (class toggle) ———
+
 function activate(): void {
   document.documentElement.classList.add("shortsblock-active");
   isActive = true;
@@ -23,31 +36,123 @@ function deactivate(): void {
   isActive = false;
 }
 
-// Request initial state from background
-chrome.runtime.sendMessage({ type: "GET_STATE" }).then((response: GetStateResponse) => {
-  if (response && response.isActive) {
-    activate();
-  } else {
-    deactivate();
+// ——— Focus Mode (class toggle) ———
+
+function activateFocusMode(): void {
+  document.documentElement.classList.add("focusmode-active");
+  isFocusModeActive = true;
+}
+
+function deactivateFocusMode(): void {
+  document.documentElement.classList.remove("focusmode-active");
+  isFocusModeActive = false;
+}
+
+// ——— Keyword Filter Engine ———
+
+function matchesKeywords(text: string): boolean {
+  const lower = text.toLowerCase();
+  return filterKeywords.some((kw) => lower.includes(kw));
+}
+
+function applyKeywordFilter(root?: Document | Element): void {
+  if (!filterActive || filterKeywords.length === 0) {
+    removeKeywordFiltering();
+    return;
   }
-}).catch(() => {});
+
+  const container = root || document;
+  const renderers = container.querySelectorAll(RENDERER_SELECTOR);
+
+  for (const renderer of renderers) {
+    const titleEl = renderer.querySelector("#video-title");
+    const channelEl = renderer.querySelector("ytd-channel-name");
+    const titleText = titleEl?.textContent ?? "";
+    const channelText = channelEl?.textContent ?? "";
+
+    if (matchesKeywords(titleText) || matchesKeywords(channelText)) {
+      (renderer as HTMLElement).style.display = "none";
+      renderer.setAttribute(FILTERED_ATTR, "");
+    } else if (renderer.hasAttribute(FILTERED_ATTR)) {
+      (renderer as HTMLElement).style.display = "";
+      renderer.removeAttribute(FILTERED_ATTR);
+    }
+  }
+}
+
+function removeKeywordFiltering(): void {
+  const filtered = document.querySelectorAll(`[${FILTERED_ATTR}]`);
+  for (const el of filtered) {
+    (el as HTMLElement).style.display = "";
+    el.removeAttribute(FILTERED_ATTR);
+  }
+}
+
+function scheduleKeywordFilter(): void {
+  if (filterDebounceTimer) clearTimeout(filterDebounceTimer);
+  filterDebounceTimer = setTimeout(() => {
+    filterDebounceTimer = null;
+    applyKeywordFilter();
+  }, 300);
+}
+
+// ——— Request initial state from background ———
+
+chrome.runtime
+  .sendMessage({ type: "GET_STATE" })
+  .then((response: GetStateResponse) => {
+    if (response) {
+      if (response.isActive) activate();
+      else deactivate();
+
+      if (response.isFocusModeActive) activateFocusMode();
+      else deactivateFocusMode();
+    }
+  })
+  .catch(() => {});
+
+chrome.runtime
+  .sendMessage({ type: "GET_FILTER" })
+  .then((response: GetFilterResponse) => {
+    if (response?.filter) {
+      filterActive = response.filter.isFilterActive;
+      filterKeywords = response.filter.keywords;
+      applyKeywordFilter();
+    }
+  })
+  .catch(() => {});
 
 // Default to active until we hear back
 activate();
 
-// Listen for toggle messages from background/popup
-chrome.runtime.onMessage.addListener((msg: StateChangedMessage, _sender, _sendResponse) => {
-  if (msg.type === "STATE_CHANGED") {
-    if (msg.isActive) {
-      activate();
-      observeAndCount();
-      checkForShortsPage();
-    } else {
-      deactivate();
+// Listen for push messages from background
+chrome.runtime.onMessage.addListener(
+  (msg: StateChangedMessage | FilterChangedMessage, _sender, _sendResponse) => {
+    if (msg.type === "STATE_CHANGED") {
+      if (msg.isActive) {
+        activate();
+        observeAndCount();
+        checkForShortsPage();
+      } else {
+        deactivate();
+      }
+
+      if (msg.isFocusModeActive) {
+        activateFocusMode();
+      } else {
+        deactivateFocusMode();
+      }
     }
+
+    if (msg.type === "FILTER_CHANGED") {
+      filterActive = msg.filter.isFilterActive;
+      filterKeywords = msg.filter.keywords;
+      applyKeywordFilter();
+    }
+
+    return undefined;
   }
-  return undefined;
-});
+);
 
 // Count Shorts links hidden by CSS and report to background
 function countShortsElements(root?: Document | Element): number {
@@ -73,9 +178,9 @@ function reportBlocked(count: number): void {
 function flushBlocked(): void {
   flushTimer = null;
   if (pendingCount > 0) {
-    chrome.runtime.sendMessage(
-      { type: "SHORTS_BLOCKED", count: pendingCount }
-    ).catch(() => {}); // suppress error if background inactive
+    chrome.runtime
+      .sendMessage({ type: "SHORTS_BLOCKED", count: pendingCount })
+      .catch(() => {}); // suppress error if background inactive
     pendingCount = 0;
   }
 }
@@ -90,7 +195,7 @@ function checkForShortsPage(): void {
   }
 }
 
-// MutationObserver to catch dynamically loaded Shorts
+// MutationObserver to catch dynamically loaded content
 let observer: MutationObserver | null = null;
 
 function observeAndCount(): void {
@@ -122,6 +227,11 @@ function observeAndCount(): void {
       }
     }
     if (count > 0) reportBlocked(count);
+
+    // Apply keyword filter on new content (debounced)
+    if (filterActive && filterKeywords.length > 0) {
+      scheduleKeywordFilter();
+    }
   });
 
   const target = document.body || document.documentElement;
@@ -135,6 +245,7 @@ function onNavigate(): void {
   setTimeout(() => {
     const count = countShortsElements();
     reportBlocked(count);
+    applyKeywordFilter();
   }, 500);
 }
 
@@ -149,10 +260,12 @@ if (document.readyState === "loading") {
     observeAndCount();
     const count = countShortsElements();
     reportBlocked(count);
+    applyKeywordFilter();
   });
 } else {
   checkForShortsPage();
   observeAndCount();
   const count = countShortsElements();
   reportBlocked(count);
+  applyKeywordFilter();
 }

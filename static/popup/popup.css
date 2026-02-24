@@ -219,6 +219,72 @@ body {
   margin-top: 1px;
 }
 
+/* Feature Toggles */
+.feature-toggles {
+  background: #1a1a1a;
+  border-radius: 10px;
+  padding: 4px 0;
+  margin-bottom: 16px;
+}
+
+.feature-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+
+.feature-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #f1f1f1;
+}
+
+.feature-desc {
+  font-size: 11px;
+  color: #888;
+  margin-top: 1px;
+}
+
+/* Small Toggle */
+.toggle-sm {
+  width: 36px;
+  height: 20px;
+}
+
+.toggle-sm .toggle-slider::before {
+  width: 14px;
+  height: 14px;
+}
+
+.toggle-sm input:checked + .toggle-slider::before {
+  transform: translateX(16px);
+}
+
+/* Manage Button */
+.manage-btn {
+  padding: 5px 12px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: transparent;
+  color: #f1f1f1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.manage-btn:hover {
+  border-color: #ff0033;
+  color: #ff0033;
+}
+
 /* Footer */
 .footer {
   text-align: center;
